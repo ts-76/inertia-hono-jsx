@@ -31,6 +31,18 @@ for (const runtime of ['hono', 'dom']) {
     expect(errors).toEqual([])
   })
 
+  test(`${runtime}: navigation updates the app after a remount`, async ({ page }) => {
+    await page.goto(`/${runtime}?remount=1`)
+    await expect(page.getByTestId('stats')).toHaveText('42')
+    const toggle = page.getByRole('button', { name: 'Toggle app' })
+
+    await toggle.click()
+    await expect(page.getByRole('heading')).toHaveCount(0)
+    await toggle.click()
+    await page.getByRole('link', { name: 'Target', exact: true }).click()
+    await expect(page.getByRole('heading')).toHaveText('Target')
+  })
+
   test(`${runtime}: SSR payload boots interactive components`, async ({ page, request }) => {
     const html = await (await request.get(`/${runtime}/ssr`)).text()
     expect(html).toContain('data-server-rendered')

@@ -12,6 +12,7 @@ import renderWithLayouts from './renderWithLayouts'
 import type { InertiaAppProps, ResolvedComponent } from './types'
 
 let routerIsInitialized = false
+let updateMountedPage: ((update: (current: CurrentPage) => CurrentPage) => void) | undefined
 
 type CurrentPage = {
   component: ResolvedComponent | null
@@ -39,6 +40,8 @@ export default function App<SharedProps extends PageProps = PageProps>({
     key: null,
   })
 
+  const updatePage = useMemo(() => setCurrent, [])
+
   const headManager = useMemo(() => {
     return createHeadManager(
       typeof window === 'undefined',
@@ -49,6 +52,10 @@ export default function App<SharedProps extends PageProps = PageProps>({
 
   const dynamicLayoutProps = useSyncExternalStore(store.subscribe, store.get, () => emptySnapshot)
 
+  if (typeof window !== 'undefined') {
+    updateMountedPage = updatePage
+  }
+
   if (typeof window !== 'undefined' && !routerIsInitialized) {
     router.init<ResolvedComponent>({
       initialPage,
@@ -58,14 +65,14 @@ export default function App<SharedProps extends PageProps = PageProps>({
           resetLayoutProps()
         }
 
-        setCurrent((current) => ({
+        updateMountedPage?.((current) => ({
           component,
           page,
           key: preserveState ? current.key : Date.now(),
         }))
       },
       onFlash: (flash) => {
-        setCurrent((current) => ({
+        updateMountedPage?.((current) => ({
           ...current,
           page: { ...current.page, flash },
         }))
@@ -76,8 +83,14 @@ export default function App<SharedProps extends PageProps = PageProps>({
   }
 
   useEffect(() => {
-    return router.on('navigate', () => headManager.forceUpdate())
-  }, [])
+    const unsubscribe = router.on('navigate', () => headManager.forceUpdate())
+    return () => {
+      unsubscribe()
+      if (updateMountedPage === updatePage) {
+        updateMountedPage = undefined
+      }
+    }
+  }, [headManager, updatePage])
 
   const Component = current.component
 
