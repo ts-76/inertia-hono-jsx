@@ -2,7 +2,6 @@ import {
   createHeadManager,
   router,
   type Page,
-  type PageHandler,
   type PageProps,
 } from '@inertiajs/core'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'hono/jsx'
@@ -12,11 +11,8 @@ import PageContext from './PageContext'
 import renderWithLayouts from './renderWithLayouts'
 import type { InertiaAppProps, ResolvedComponent } from './types'
 
-let currentIsInitialPage = true
 let routerIsInitialized = false
-let swapComponent: PageHandler<ResolvedComponent> = async () => {
-  currentIsInitialPage = false
-}
+let updateMountedPage: ((update: (current: CurrentPage) => CurrentPage) => void) | undefined
 
 type CurrentPage = {
   component: ResolvedComponent | null
@@ -44,6 +40,8 @@ export default function App<SharedProps extends PageProps = PageProps>({
     key: null,
   })
 
+  const updatePage = useMemo(() => setCurrent, [])
+
   const headManager = useMemo(() => {
     return createHeadManager(
       typeof window === 'undefined',
@@ -54,13 +52,27 @@ export default function App<SharedProps extends PageProps = PageProps>({
 
   const dynamicLayoutProps = useSyncExternalStore(store.subscribe, store.get, () => emptySnapshot)
 
-  if (!routerIsInitialized) {
+  if (typeof window !== 'undefined') {
+    updateMountedPage = updatePage
+  }
+
+  if (typeof window !== 'undefined' && !routerIsInitialized) {
     router.init<ResolvedComponent>({
       initialPage,
       resolveComponent: resolveComponent!,
-      swapComponent: async (args) => swapComponent(args),
+      swapComponent: async ({ component, page, preserveState }) => {
+        if (!preserveState) {
+          resetLayoutProps()
+        }
+
+        updateMountedPage?.((current) => ({
+          component,
+          page,
+          key: preserveState ? current.key : Date.now(),
+        }))
+      },
       onFlash: (flash) => {
-        setCurrent((current) => ({
+        updateMountedPage?.((current) => ({
           ...current,
           page: { ...current.page, flash },
         }))
@@ -71,25 +83,14 @@ export default function App<SharedProps extends PageProps = PageProps>({
   }
 
   useEffect(() => {
-    swapComponent = async ({ component, page, preserveState }) => {
-      if (currentIsInitialPage) {
-        currentIsInitialPage = false
-        return
+    const unsubscribe = router.on('navigate', () => headManager.forceUpdate())
+    return () => {
+      unsubscribe()
+      if (updateMountedPage === updatePage) {
+        updateMountedPage = undefined
       }
-
-      if (!preserveState) {
-        resetLayoutProps()
-      }
-
-      setCurrent((current) => ({
-        component,
-        page,
-        key: preserveState ? current.key : Date.now(),
-      }))
     }
-
-    router.on('navigate', () => headManager.forceUpdate())
-  }, [])
+  }, [headManager, updatePage])
 
   const Component = current.component
 
