@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/ts-76/inertia-hono-jsx/compare/v0.2.4...v0.3.0) (2026-12-07)
+
+
+### Features
+
+* support Hono Inertia 0.8 and verify JSX compatibility ([3621ca0](https://github.com/ts-76/inertia-hono-jsx/commit/3621ca0d783cbc02b10c4dd36eb8b5627f8ffa84))
+* support Hono Inertia 0.8 and verify JSX compatibility ([4e08a6d](https://github.com/ts-76/inertia-hono-jsx/commit/4e08a6df06830713ae03c0d517eaa975e8fe2188))
+
+
+### Bug Fixes
+
+* reconnect router updates after remounting the app ([50ddbe9](https://github.com/ts-76/inertia-hono-jsx/commit/50ddbe967df97f71068dcb94aed4e882bf25a63f))
+
 ## [0.2.4](https://github.com/ts-76/inertia-hono-jsx/compare/v0.2.3...v0.2.4) (2026-08-31)
 
 
