@@ -11,7 +11,7 @@ The Inertia split is:
 ```sh
 pnpm build # from the repository root, before installing this sample
 cd sample
-pnpm install --ignore-workspace
+pnpm install
 pnpm dev
 ```
 
@@ -25,7 +25,7 @@ This directory is a repository sample only. It is intentionally not included in 
 build or npm package contents.
 
 The adapter is installed from `file:..`, so build it before installing the sample. After changing the
-adapter, rebuild it and run `pnpm update @ts-76/inertia-hono-jsx --ignore-workspace` in this directory
+adapter, rebuild it and run `pnpm update @ts-76/inertia-hono-jsx` in this directory
 to refresh the local package. `pnpm exec tsc --noEmit` verifies page props against the package's
 declarations and the generated `@hono/inertia` registry.
 

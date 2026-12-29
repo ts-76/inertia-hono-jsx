@@ -35,7 +35,7 @@ jobs:
       - name: Verify sample with package declarations
         if: matrix.hono == '4.13.13'
         run: |
-          pnpm --dir sample install --ignore-workspace --frozen-lockfile
+          pnpm --dir sample install --frozen-lockfile
           pnpm --dir sample exec tsc --noEmit
           pnpm --dir sample build
       - uses: actions/upload-artifact@v4
