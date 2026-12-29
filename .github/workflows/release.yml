@@ -42,6 +42,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/environments/npm-production" | jq -e '
+            .can_admins_bypass == false and
             .deployment_branch_policy.custom_branch_policies == true and
             any(.protection_rules[]; .type == "required_reviewers" and .prevent_self_review == true
               and [.reviewers[].reviewer.id] == [108617014])'
