@@ -31,7 +31,25 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
+  approval-policy:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Require the protected npm environment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/environments/npm-production" | jq -e '
+            .can_admins_bypass == false and
+            .deployment_branch_policy.custom_branch_policies == true and
+            any(.protection_rules[]; .type == "required_reviewers" and .prevent_self_review == true
+              and [.reviewers[].reviewer.id] == [108617014])'
+
   publish:
+    environment: npm-production
+    needs: approval-policy
     name: Publish to npm
     if: ${{ github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.publish_ref != '') }}
     runs-on: ubuntu-latest
@@ -73,4 +91,4 @@ jobs:
         run: vp run build
 
       - name: Publish
-        run: npm publish --access public
+        run: npm publish --provenance --access public
