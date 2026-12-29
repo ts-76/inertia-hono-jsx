@@ -91,7 +91,8 @@ export interface FormStateValidationProps<TForm extends object> {
 }
 
 export type FormState<TForm extends object> = FormStateProps<TForm>
-export type FormStateWithPrecognition<TForm extends object> = FormStateProps<TForm> & FormStateValidationProps<TForm>
+export type FormStateWithPrecognition<TForm extends object> = FormStateProps<TForm> &
+  FormStateValidationProps<TForm>
 
 export interface UseFormStateOptions<TForm extends object> {
   data: TForm | (() => TForm)
@@ -111,7 +112,10 @@ export interface UseFormStateReturn<TForm extends object> {
   setProgress: Dispatch<Progress | null>
   markAsSuccessful: () => void
   clearErrors: (...fields: string[]) => void
-  setError: (fieldOrFields: FormDataKeys<TForm> | FormDataErrors<TForm>, maybeValue?: ErrorValue) => void
+  setError: (
+    fieldOrFields: FormDataKeys<TForm> | FormDataErrors<TForm>,
+    maybeValue?: ErrorValue,
+  ) => void
   defaultsCalledInOnSuccessRef: MutableRefObject<boolean>
   resetBeforeSubmit: () => void
   finishProcessing: () => void
@@ -134,7 +138,9 @@ export default function useFormState<TForm extends object>(
   const [defaults, setDefaultsState] = useState(cloneDeep(initialData))
 
   const [data, setData] = useDataState ? useDataState() : useState(cloneDeep(initialData))
-  const [errors, setErrors] = useErrorsState ? useErrorsState() : useState({} as FormDataErrors<TForm>)
+  const [errors, setErrors] = useErrorsState
+    ? useErrorsState()
+    : useState({} as FormDataErrors<TForm>)
   const [processing, setProcessing] = useState(false)
   const [progress, setProgress] = useState<Progress | null>(null)
   const [wasSuccessful, setWasSuccessful] = useState(false)
@@ -165,7 +171,10 @@ export default function useFormState<TForm extends object>(
   }, [])
 
   const setDataFunction = useCallback(
-    (keyOrData: FormDataKeys<TForm> | ((previousData: TForm) => TForm) | Partial<TForm>, maybeValue?: unknown) => {
+    (
+      keyOrData: FormDataKeys<TForm> | ((previousData: TForm) => TForm) | Partial<TForm>,
+      maybeValue?: unknown,
+    ) => {
       if (typeof keyOrData === 'string') {
         setData((data) => set(cloneDeep(data), keyOrData, maybeValue))
       } else if (typeof keyOrData === 'function') {
@@ -180,7 +189,9 @@ export default function useFormState<TForm extends object>(
   const setDefaultsFunction = useCallback(
     (fieldOrFields?: FormDataKeys<TForm> | Partial<TForm>, maybeValue?: unknown) => {
       if (isDataFunction) {
-        throw new Error('You cannot call `defaults()` when using a function to define your form data.')
+        throw new Error(
+          'You cannot call `defaults()` when using a function to define your form data.',
+        )
       }
 
       defaultsCalledInOnSuccessRef.current = true
@@ -268,7 +279,9 @@ export default function useFormState<TForm extends object>(
         const newErrors = Object.keys(errors).reduce(
           (carry, field) => ({
             ...carry,
-            ...(fields.length > 0 && !fields.includes(field) ? { [field]: (errors as Errors)[field] } : {}),
+            ...(fields.length > 0 && !fields.includes(field)
+              ? { [field]: (errors as Errors)[field] }
+              : {}),
           }),
           {},
         )
@@ -327,15 +340,23 @@ export default function useFormState<TForm extends object>(
     [validFields],
   )
 
-  const invalid = useCallback(<K extends FormDataKeys<TForm>>(field: K) => field in errors, [errors])
+  const invalid = useCallback(
+    <K extends FormDataKeys<TForm>>(field: K) => field in errors,
+    [errors],
+  )
 
   const touched = useCallback(
     <K extends FormDataKeys<TForm>>(field?: K) =>
-      typeof field === 'string' ? touchedFields.includes(field as string) : touchedFields.length > 0,
+      typeof field === 'string'
+        ? touchedFields.includes(field as string)
+        : touchedFields.length > 0,
     [touchedFields],
   )
 
-  const validate = (field?: string | NamedInputEvent | ValidationConfig, config?: ValidationConfig): void => {
+  const validate = (
+    field?: string | NamedInputEvent | ValidationConfig,
+    config?: ValidationConfig,
+  ): void => {
     if (typeof field === 'object' && !('target' in field)) {
       config = field
       field = undefined
@@ -345,7 +366,10 @@ export default function useFormState<TForm extends object>(
       validatorRef.current!.validate(config)
     } else {
       const fieldName = resolveName(field)
-      const transformedData = transformRef.current!(dataRef.current as TForm) as Record<string, unknown>
+      const transformedData = transformRef.current!(dataRef.current as TForm) as Record<
+        string,
+        unknown
+      >
       validatorRef.current!.validate(fieldName, get(transformedData, fieldName), config)
     }
   }
@@ -358,11 +382,16 @@ export default function useFormState<TForm extends object>(
         (client) => {
           const { method, url } = precognitionEndpointRef.current!()
           const currentData = dataRef.current
-          const transformedData = transformRef.current!(currentData as TForm) as Record<string, unknown>
-          return (client as Record<string, (url: string, data?: Record<string, unknown>) => Promise<unknown>>)[method](
-            url,
-            transformedData,
-          )
+          const transformedData = transformRef.current!(currentData as TForm) as Record<
+            string,
+            unknown
+          >
+          return (
+            client as Record<
+              string,
+              (url: string, data?: Record<string, unknown>) => Promise<unknown>
+            >
+          )[method](url, transformedData)
         },
         cloneDeep(defaults as Record<string, unknown>),
       )
@@ -460,7 +489,9 @@ export default function useFormState<TForm extends object>(
     form,
     setDefaultsState,
     transformRef: transformRef as MutableRefObject<UseFormTransformCallback<TForm>>,
-    precognitionEndpointRef: precognitionEndpointRef as MutableRefObject<(() => UrlMethodPair) | null>,
+    precognitionEndpointRef: precognitionEndpointRef as MutableRefObject<
+      (() => UrlMethodPair) | null
+    >,
     dataRef: dataRef as MutableRefObject<TForm>,
     isMounted: isMounted as MutableRefObject<boolean>,
     setProcessing,

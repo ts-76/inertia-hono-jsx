@@ -5,13 +5,22 @@ import { renderToString } from 'hono/jsx/dom/server'
 import { createInertiaApp, Form, Head, router, usePage } from '../dist/index.js'
 
 const makePage = (message) => ({
-  component: 'Home', props: { message, errors: {} }, url: '/', version: '1',
+  component: 'Home',
+  props: { message, errors: {} },
+  url: '/',
+  version: '1',
 })
 
 function Home() {
   const { props } = usePage()
-  return h('main', {},
-    h(Head, { title: props.message }, h('meta', { name: 'description', content: props.message, 'head-key': 'description' })),
+  return h(
+    'main',
+    {},
+    h(
+      Head,
+      { title: props.message },
+      h('meta', { name: 'description', content: props.message, 'head-key': 'description' }),
+    ),
     h('h1', {}, props.message),
     h(Form, { action: '/submit' }, h('input', { name: 'message', value: props.message })),
   )
@@ -20,9 +29,16 @@ function Home() {
 test('SSR renders page context, Head, Form and layouts, resolving the page only once', async () => {
   let resolves = 0
   const response = await createInertiaApp({
-    page: makePage('Hello <Hono>'), render: renderToString,
-    resolve: () => { resolves++; return Home },
-    layout: () => ({ children }) => h('section', { id: 'layout' }, children),
+    page: makePage('Hello <Hono>'),
+    render: renderToString,
+    resolve: () => {
+      resolves++
+      return Home
+    },
+    layout:
+      () =>
+      ({ children }) =>
+        h('section', { id: 'layout' }, children),
   })
   assert.equal(resolves, 1)
   assert.match(response.body, /<section id="layout"><main><h1>Hello &lt;Hono&gt;<\/h1>/)
@@ -35,15 +51,24 @@ test('SSR renders page context, Head, Form and layouts, resolving the page only 
 
 test('custom SSR setup using App never initializes the browser router', async () => {
   const original = router.init
-  router.init = () => { throw new Error('browser router initialized during SSR') }
+  router.init = () => {
+    throw new Error('browser router initialized during SSR')
+  }
   try {
     const response = await createInertiaApp({
-      page: makePage('Custom'), render: renderToString, resolve: () => Home,
-      setup: ({ el, App, props }) => { assert.equal(el, null); return h(App, props) },
+      page: makePage('Custom'),
+      render: renderToString,
+      resolve: () => Home,
+      setup: ({ el, App, props }) => {
+        assert.equal(el, null)
+        return h(App, props)
+      },
     })
     assert.match(response.body, /<h1>Custom<\/h1>/)
     assert.ok(response.head.some((tag) => tag.includes('Custom')))
-  } finally { router.init = original }
+  } finally {
+    router.init = original
+  }
 })
 
 test('SSR render factory and overlapping requests keep page and head data separate', async () => {
@@ -59,15 +84,23 @@ test('SSR render factory and overlapping requests keep page and head data separa
 
 test('SSR serializes script-like props safely and preserves their JSON value', async () => {
   const message = '</script><script>alert("x")</script>'
-  const response = await createInertiaApp({ page: makePage(message), render: renderToString, resolve: () => Home })
+  const response = await createInertiaApp({
+    page: makePage(message),
+    render: renderToString,
+    resolve: () => Home,
+  })
   const payload = response.body.match(/<script[^>]*>(.*?)<\/script>/s)[1]
   assert.doesNotMatch(payload, /<\/script>/)
   assert.equal(JSON.parse(payload).props.message, message)
 })
 
 test('async components remain outside synchronous Hono SSR support', async () => {
-  await assert.rejects(createInertiaApp({
-    page: makePage('Async'), render: renderToString,
-    resolve: () => async () => h('h1', {}, 'Async'),
-  }), /Async component is not supported/)
+  await assert.rejects(
+    createInertiaApp({
+      page: makePage('Async'),
+      render: renderToString,
+      resolve: () => async () => h('h1', {}, 'Async'),
+    }),
+    /Async component is not supported/,
+  )
 })

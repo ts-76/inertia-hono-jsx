@@ -1,6 +1,14 @@
 import { ReloadOptions, router } from '@inertiajs/core'
 import { get } from 'es-toolkit/compat'
-import { createElement, useCallback, useEffect, useMemo, useRef, useState, type Child } from 'hono/jsx'
+import {
+  createElement,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Child,
+} from 'hono/jsx'
 import type { JSX } from 'hono/jsx/dom/jsx-runtime'
 import usePage from './usePage'
 
@@ -18,7 +26,15 @@ interface WhenVisibleProps {
   always?: boolean
 }
 
-const WhenVisible = ({ children, data, params, buffer, as, always, fallback }: WhenVisibleProps): JSX.Element | null => {
+const WhenVisible = ({
+  children,
+  data,
+  params,
+  buffer,
+  as,
+  always,
+  fallback,
+}: WhenVisibleProps): JSX.Element | null => {
   always = always ?? false
   as = as ?? 'div'
   fallback = fallback ?? null
@@ -26,7 +42,9 @@ const WhenVisible = ({ children, data, params, buffer, as, always, fallback }: W
   const pageProps = usePage().props
   const keys = useMemo(() => (data ? (Array.isArray(data) ? data : [data]) : []), [data])
 
-  const [loaded, setLoaded] = useState(() => keys.length > 0 && keys.every((key) => get(pageProps, key) !== undefined))
+  const [loaded, setLoaded] = useState(
+    () => keys.length > 0 && keys.every((key) => get(pageProps, key) !== undefined),
+  )
   const [isFetching, setIsFetching] = useState(false)
   const fetching = useRef<boolean>(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -116,7 +134,8 @@ const WhenVisible = ({ children, data, params, buffer, as, always, fallback }: W
     }
   }, [always, loaded, buffer])
 
-  const resolveChildren = () => (typeof children === 'function' ? children({ fetching: isFetching }) : children)
+  const resolveChildren = () =>
+    typeof children === 'function' ? children({ fetching: isFetching }) : children
   const resolveFallback = () => (typeof fallback === 'function' ? fallback() : fallback)
 
   if (always || !loaded) {
@@ -136,4 +155,3 @@ const WhenVisible = ({ children, data, params, buffer, as, always, fallback }: W
 WhenVisible.displayName = 'InertiaWhenVisible'
 
 export default WhenVisible
-

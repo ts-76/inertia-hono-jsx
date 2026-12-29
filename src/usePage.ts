@@ -3,7 +3,9 @@ import { useContext } from 'hono/jsx'
 import PageContext from './PageContext'
 import type { PageName, PagePropsFor } from './types'
 
-export default function usePage<Name extends PageName = PageName>(): Page<PagePropsFor<Name> & SharedPageProps> {
+export default function usePage<Name extends PageName = PageName>(): Page<
+  PagePropsFor<Name> & SharedPageProps
+> {
   const page = useContext(PageContext)
 
   if (!page) {

@@ -29,7 +29,9 @@ const config = {
         let count = 0
         build.onEnd(() => {
           if (count++ !== 0) {
-            console.log(`Rebuilding ${build.initialOptions.entryPoints} (${build.initialOptions.format})…`)
+            console.log(
+              `Rebuilding ${build.initialOptions.entryPoints} (${build.initialOptions.format})…`,
+            )
           }
         })
       },

@@ -73,7 +73,10 @@ const Deferred = ({ children, data, fallback }: DeferredProps): JSX.Element | nu
     setLoaded(keys.every((key) => get(pageProps, key) !== undefined))
   }, [pageProps, keys])
 
-  const propsAreDefined = useMemo(() => keys.every((key) => get(pageProps, key) !== undefined), [keys, pageProps])
+  const propsAreDefined = useMemo(
+    () => keys.every((key) => get(pageProps, key) !== undefined),
+    [keys, pageProps],
+  )
 
   if (loaded && propsAreDefined) {
     if (typeof children === 'function') {
@@ -89,4 +92,3 @@ const Deferred = ({ children, data, fallback }: DeferredProps): JSX.Element | nu
 Deferred.displayName = 'InertiaDeferred'
 
 export default Deferred
-

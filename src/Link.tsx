@@ -61,7 +61,13 @@ export default function Link({
   }, [as, _method])
 
   const mergeDataArray = useMemo(
-    () => mergeDataIntoQueryString(_method, isUrlMethodPair(href) ? href.url : href, data, queryStringArrayFormat),
+    () =>
+      mergeDataIntoQueryString(
+        _method,
+        isUrlMethodPair(href) ? href.url : href,
+        data,
+        queryStringArrayFormat,
+      ),
     [href, _method, data, queryStringArrayFormat],
   )
 

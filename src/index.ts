@@ -33,7 +33,12 @@ export {
   type SetDataByMethod,
   type SetDataByObject,
 } from './useForm'
-export { default as useHttp, type UseHttp, type UseHttpPrecognitiveProps, type UseHttpProps } from './useHttp'
+export {
+  default as useHttp,
+  type UseHttp,
+  type UseHttpPrecognitiveProps,
+  type UseHttpProps,
+} from './useHttp'
 export { default as usePage } from './usePage'
 export { default as usePoll } from './usePoll'
 export { default as usePrefetch } from './usePrefetch'

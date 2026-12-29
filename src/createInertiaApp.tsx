@@ -22,7 +22,12 @@ import HeadContext from './HeadContext'
 import { config } from './index'
 import PageContext from './PageContext'
 import renderWithLayouts from './renderWithLayouts'
-import type { ComponentResolver, HonoInertiaAppConfig, InertiaAppProps, ResolvedComponent } from './types'
+import type {
+  ComponentResolver,
+  HonoInertiaAppConfig,
+  InertiaAppProps,
+  ResolvedComponent,
+} from './types'
 
 export type SetupOptions<ElementType, SharedProps extends PageProps> = {
   el: ElementType
@@ -84,34 +89,36 @@ type RenderFunction<SharedProps extends PageProps> = (
   renderToString?: RenderToString,
 ) => Promise<InertiaAppSSRResponse>
 
-export default async function createInertiaApp<SharedProps extends PageProps = PageProps & SharedPageProps>(
-  options: InertiaAppOptionsForCSR<SharedProps>,
-): Promise<void>
-export default async function createInertiaApp<SharedProps extends PageProps = PageProps & SharedPageProps>(
-  options: InertiaAppOptionsForSSR<SharedProps>,
-): Promise<InertiaAppSSRResponse>
-export default async function createInertiaApp<SharedProps extends PageProps = PageProps & SharedPageProps>(
-  options?: InertiaAppOptionsAuto<SharedProps>,
-): Promise<void | RenderFunction<SharedProps>>
-export default async function createInertiaApp<SharedProps extends PageProps = PageProps & SharedPageProps>({
-  id = 'app',
-  resolve,
-  setup,
-  progress = {},
-  page,
-  defaults = {},
-  http,
-  title,
-  onHeadUpdate,
-  defaultLayout,
-  layout,
-  render,
-}:
-  | InertiaAppOptionsForCSR<SharedProps>
-  | InertiaAppOptionsForSSR<SharedProps>
-  | InertiaAppOptionsAuto<SharedProps> = {} as InertiaAppOptionsAuto<SharedProps>): Promise<
-  InertiaAppSSRResponse | RenderFunction<SharedProps> | void
-> {
+export default async function createInertiaApp<
+  SharedProps extends PageProps = PageProps & SharedPageProps,
+>(options: InertiaAppOptionsForCSR<SharedProps>): Promise<void>
+export default async function createInertiaApp<
+  SharedProps extends PageProps = PageProps & SharedPageProps,
+>(options: InertiaAppOptionsForSSR<SharedProps>): Promise<InertiaAppSSRResponse>
+export default async function createInertiaApp<
+  SharedProps extends PageProps = PageProps & SharedPageProps,
+>(options?: InertiaAppOptionsAuto<SharedProps>): Promise<void | RenderFunction<SharedProps>>
+export default async function createInertiaApp<
+  SharedProps extends PageProps = PageProps & SharedPageProps,
+>(
+  {
+    id = 'app',
+    resolve,
+    setup,
+    progress = {},
+    page,
+    defaults = {},
+    http,
+    title,
+    onHeadUpdate,
+    defaultLayout,
+    layout,
+    render,
+  }:
+    | InertiaAppOptionsForCSR<SharedProps>
+    | InertiaAppOptionsForSSR<SharedProps>
+    | InertiaAppOptionsAuto<SharedProps> = {} as InertiaAppOptionsAuto<SharedProps>,
+): Promise<InertiaAppSSRResponse | RenderFunction<SharedProps> | void> {
   config.replace(defaults)
 
   if (http) {

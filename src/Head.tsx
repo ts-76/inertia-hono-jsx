@@ -39,8 +39,8 @@ const Head: InertiaHead = function ({ children, title }) {
 
     if (typeof type === 'function') {
       const source = Function.prototype.toString.call(type)
-      const sourceTag = ['title', 'meta', 'link', 'base', 'style', 'script', 'noscript'].find((tag) =>
-        source.includes(`"${tag}"`) || source.includes(`'${tag}'`),
+      const sourceTag = ['title', 'meta', 'link', 'base', 'style', 'script', 'noscript'].find(
+        (tag) => source.includes(`"${tag}"`) || source.includes(`'${tag}'`),
       )
 
       if (sourceTag) {
@@ -58,19 +58,15 @@ const Head: InertiaHead = function ({ children, title }) {
   }
 
   function isSupportedHeadTag(tag: string): boolean {
-    return [
-      'title',
-      'meta',
-      'link',
-      'base',
-      'style',
-      'script',
-      'noscript',
-    ].includes(tag)
+    return ['title', 'meta', 'link', 'base', 'style', 'script', 'noscript'].includes(tag)
   }
 
   function isHeadNode(node: unknown): node is HeadNode {
-    return typeof node === 'object' && node !== null && isSupportedHeadTag(resolveHeadTag(node as HeadNode))
+    return (
+      typeof node === 'object' &&
+      node !== null &&
+      isSupportedHeadTag(resolveHeadTag(node as HeadNode))
+    )
   }
 
   function resolveHeadTag(node: HeadNode): string {
@@ -82,7 +78,13 @@ const Head: InertiaHead = function ({ children, title }) {
 
     const props = nodeProps(node)
 
-    if ('name' in props || 'property' in props || 'httpEquiv' in props || 'charSet' in props || 'charset' in props) {
+    if (
+      'name' in props ||
+      'property' in props ||
+      'httpEquiv' in props ||
+      'charSet' in props ||
+      'charset' in props
+    ) {
       return 'meta'
     }
 

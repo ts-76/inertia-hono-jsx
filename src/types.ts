@@ -5,31 +5,39 @@ import type { Child, JSXNode } from 'hono/jsx/dom'
 
 type RegisteredApp = AppRegistry extends { app: infer App } ? App : never
 type Distribute<T> = T extends infer Value ? Value : never
-type AllOutputs<App> = Distribute<{
-  [Path in keyof ExtractSchema<App> & string]: {
-    [Method in keyof ExtractSchema<App>[Path] & string]: ExtractSchema<App>[Path][Method] extends {
-      output: infer Output
-    }
-      ? Distribute<Output>
+type AllOutputs<App> = Distribute<
+  {
+    [Path in keyof ExtractSchema<App> & string]: {
+      [
+        Method in keyof ExtractSchema<App>[Path] & string
+      ]: ExtractSchema<App>[Path][Method] extends {
+        output: infer Output
+      }
+        ? Distribute<Output>
+        : never
+    }[keyof ExtractSchema<App>[Path] & string]
+  }[keyof ExtractSchema<App> & string]
+>
+type RenderOutput<App> =
+  AllOutputs<App> extends infer Output
+    ? Output extends { component: string; props: unknown }
+      ? Output
       : never
-  }[keyof ExtractSchema<App>[Path] & string]
-}[keyof ExtractSchema<App> & string]>
-type RenderOutput<App> = AllOutputs<App> extends infer Output
-  ? Output extends { component: string; props: unknown }
-    ? Output
     : never
-  : never
 type RegisteredPageName = Extract<RenderOutput<RegisteredApp>['component'], string>
 type RegistryPageName = Extract<keyof InertiaPages, string>
-type RegisteredPageProps<Name extends string> = Extract<RenderOutput<RegisteredApp>, { component: Name }> extends {
-  props: infer Props
-}
-  ? Props
-  : never
+type RegisteredPageProps<Name extends string> =
+  Extract<RenderOutput<RegisteredApp>, { component: Name }> extends {
+    props: infer Props
+  }
+    ? Props
+    : never
 type HonoRegisteredPageProps<Name extends string> = Name extends RegisteredPageName
   ? HonoPageProps<Name>
   : never
-type RegistryPageProps<Name extends string> = Name extends keyof InertiaPages ? InertiaPages[Name] : never
+type RegistryPageProps<Name extends string> = Name extends keyof InertiaPages
+  ? InertiaPages[Name]
+  : never
 
 export interface InertiaPageProps {}
 
@@ -57,7 +65,9 @@ export type PagePropsFor<Name extends PageName> = Name extends keyof InertiaPage
       : PageProps
 
 export type LayoutFunction = (page: Child) => Child
-export type LayoutComponent<TProps = Record<string, unknown>> = ((props: TProps & { children?: Child }) => Child) & {
+export type LayoutComponent<TProps = Record<string, unknown>> = ((
+  props: TProps & { children?: Child },
+) => Child) & {
   name?: string
 }
 
@@ -69,7 +79,9 @@ export type LayoutDefinition<TProps = Record<string, unknown>> =
   | null
   | undefined
 
-export type HonoComponent<TProps = Record<string, unknown>> = ((props: TProps) => Child | JSXNode) & {
+export type HonoComponent<TProps = Record<string, unknown>> = ((
+  props: TProps,
+) => Child | JSXNode) & {
   layout?: LayoutDefinition<TProps> | ((props: TProps) => LayoutDefinition<TProps> | Child)
 }
 
@@ -90,7 +102,11 @@ export type ComponentResolver = (
 export type HonoInertiaAppConfig = Record<string, never>
 
 export interface InertiaAppProps<SharedProps extends PageProps = PageProps> {
-  children?: (options: { Component: ResolvedComponent; props: PageProps; key: number | null }) => Child
+  children?: (options: {
+    Component: ResolvedComponent
+    props: PageProps
+    key: number | null
+  }) => Child
   initialPage: Page<SharedProps>
   initialComponent?: ResolvedComponent
   resolveComponent?: (name: string, page?: Page) => ResolvedComponent | Promise<ResolvedComponent>
