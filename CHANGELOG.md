@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.1](https://github.com/ts-76/inertia-hono-jsx/compare/v0.3.0...v0.3.1) (2026-12-30)
+
+### Maintenance
+
+- Raise the es-toolkit dependency floor to 1.54.0 and verify SSR and type compatibility during release checks.
+
 ## [0.3.0](https://github.com/ts-76/inertia-hono-jsx/compare/v0.2.4...v0.3.0) (2026-12-07)
 
 
