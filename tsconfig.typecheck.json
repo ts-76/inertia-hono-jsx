@@ -1,8 +1,6 @@
 {
   "extends": "./tsconfig.json",
-  "include": [
-    "tests/typecheck/**/*.ts"
-  ],
+  "include": ["tests/typecheck/**/*.ts"],
   "compilerOptions": {
     "noEmit": true,
     "declaration": false,
@@ -10,7 +8,5 @@
     "declarationDir": null,
     "rootDir": "."
   },
-  "exclude": [
-    "tests/typecheck/registry"
-  ]
+  "exclude": ["tests/typecheck/registry"]
 }

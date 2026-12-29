@@ -18,18 +18,20 @@ jobs:
         hono: ['4.12.20', '4.13.13']
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 10
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm add -D hono@${{ matrix.hono }}
-      - run: pnpm test:ssr
-      - run: pnpm test:typecheck
+      - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
+        with:
+          node-version: 24
+          run-install: false
+      - run: vp install --frozen-lockfile
+      - run: vp lint && vp fmt --check
+      - run: vp add -D hono@${{ matrix.hono }}
+      - run: vp run test:ssr
+      - run: vp run test:typecheck
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:browser
+      - run: vp run test:browser
       - name: Verify sample with package declarations
         if: matrix.hono == '4.13.13'
         run: |
