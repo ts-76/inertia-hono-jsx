@@ -102,13 +102,19 @@ const InfiniteScroll = relaxedForwardRef<InfiniteScrollRef, ComponentProps>(
     ref,
   ) => {
     const [startElementFromRef, setStartElementFromRef] = useState<HTMLElement | null>(null)
-    const startElementRef = useCallback((node: HTMLElement | null) => setStartElementFromRef(node), [])
+    const startElementRef = useCallback(
+      (node: HTMLElement | null) => setStartElementFromRef(node),
+      [],
+    )
 
     const [endElementFromRef, setEndElementFromRef] = useState<HTMLElement | null>(null)
     const endElementRef = useCallback((node: HTMLElement | null) => setEndElementFromRef(node), [])
 
     const [itemsElementFromRef, setItemsElementFromRef] = useState<HTMLElement | null>(null)
-    const itemsElementRef = useCallback((node: HTMLElement | null) => setItemsElementFromRef(node), [])
+    const itemsElementRef = useCallback(
+      (node: HTMLElement | null) => setItemsElementFromRef(node),
+      [],
+    )
     const fallbackRef = useRef<InfiniteScrollRef | null>(null)
     const imperativeRef = ref ?? fallbackRef
 
@@ -125,18 +131,27 @@ const InfiniteScroll = relaxedForwardRef<InfiniteScrollRef, ComponentProps>(
     const [resolvedItemsElement, setResolvedItemsElement] = useState<HTMLElement | null>(null)
 
     useEffect(() => {
-      setResolvedStartElement(startElement ? resolveHTMLElement(startElement, startElementFromRef) : startElementFromRef)
+      setResolvedStartElement(
+        startElement ? resolveHTMLElement(startElement, startElementFromRef) : startElementFromRef,
+      )
     }, [startElement, startElementFromRef])
 
     useEffect(() => {
-      setResolvedEndElement(endElement ? resolveHTMLElement(endElement, endElementFromRef) : endElementFromRef)
+      setResolvedEndElement(
+        endElement ? resolveHTMLElement(endElement, endElementFromRef) : endElementFromRef,
+      )
     }, [endElement, endElementFromRef])
 
     useEffect(() => {
-      setResolvedItemsElement(itemsElement ? resolveHTMLElement(itemsElement, itemsElementFromRef) : itemsElementFromRef)
+      setResolvedItemsElement(
+        itemsElement ? resolveHTMLElement(itemsElement, itemsElementFromRef) : itemsElementFromRef,
+      )
     }, [itemsElement, itemsElementFromRef])
 
-    const scrollableParent = useMemo(() => getScrollableParent(resolvedItemsElement), [resolvedItemsElement])
+    const scrollableParent = useMemo(
+      () => getScrollableParent(resolvedItemsElement),
+      [resolvedItemsElement],
+    )
 
     const callbackPropsRef = useRef({
       buffer,
@@ -232,7 +247,14 @@ const InfiniteScroll = relaxedForwardRef<InfiniteScrollRef, ComponentProps>(
         infiniteScrollInstance.flush()
         setInfiniteScroll(null)
       }
-    }, [autoLoad, data, resolvedItemsElement, resolvedStartElement, resolvedEndElement, scrollableParent])
+    }, [
+      autoLoad,
+      data,
+      resolvedItemsElement,
+      resolvedStartElement,
+      resolvedEndElement,
+      scrollableParent,
+    ])
 
     useEffect(() => {
       autoLoad ? elementManager?.enableTriggers() : elementManager?.disableTriggers()
@@ -300,13 +322,21 @@ const InfiniteScroll = relaxedForwardRef<InfiniteScrollRef, ComponentProps>(
         createElement(
           'div',
           { ref: startElementRef },
-          renderSlot(previous, exposedPrevious, loadingPrevious ? renderSlot(loading, exposedPrevious) : null),
+          renderSlot(
+            previous,
+            exposedPrevious,
+            loadingPrevious ? renderSlot(loading, exposedPrevious) : null,
+          ),
         ),
       )
     }
 
     renderElements.push(
-      createElement(as, { ...props, ref: itemsElementRef }, typeof children === 'function' ? children(exposedSlot) : children),
+      createElement(
+        as,
+        { ...props, ref: itemsElementRef },
+        typeof children === 'function' ? children(exposedSlot) : children,
+      ),
     )
 
     if (!endElement) {
@@ -319,7 +349,11 @@ const InfiniteScroll = relaxedForwardRef<InfiniteScrollRef, ComponentProps>(
       )
     }
 
-    return createElement(Fragment, {}, ...(reverse ? [...renderElements].reverse() : renderElements))
+    return createElement(
+      Fragment,
+      {},
+      ...(reverse ? [...renderElements].reverse() : renderElements),
+    )
   },
 )
 

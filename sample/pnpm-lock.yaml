@@ -834,6 +834,9 @@ packages:
   es-toolkit@1.52.0:
     resolution: {integrity: sha512-XTNEJQh1tY1ZJVcf6ayP/2n4ZPyaHlW2FWs7xvw5ddPuhUVjLD3olQVQS7kf58JbAB48iL0uL/jerTrjtV3lDA==}
 
+  es-toolkit@1.54.0:
+    resolution: {integrity: sha512-FJGi3boRWj37yPXkjLxSJnz0NZoDrBZbmWFz1EBu4bi57oeiOubUrucPwm4TEF4z5G4RIfD28utqMrXa/evTNQ==}
+
   esbuild@0.25.12:
     resolution: {integrity: sha512-bbPBYYrtZbkt6Os6FiTLCTFxvq4tt3JKall1vRwshA3fdVztsLAatFaZobhkBC8/BrPetoa0oksYoKXoG4ryJg==}
     engines: {node: '>=18'}
@@ -1520,7 +1523,7 @@ snapshots:
     dependencies:
       '@hono/inertia': 0.8.0(hono@4.13.13)(vite@6.4.4)
       '@inertiajs/core': 3.9.1
-      es-toolkit: 1.52.0
+      es-toolkit: 1.54.0
       hono: 4.13.13
       laravel-precognition: 2.1.0
     transitivePeerDependencies:
@@ -1543,6 +1546,8 @@ snapshots:
   error-stack-parser-es@1.0.5: {}
 
   es-toolkit@1.52.0: {}
+
+  es-toolkit@1.54.0: {}
 
   esbuild@0.25.12:
     optionalDependencies:

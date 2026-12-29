@@ -56,7 +56,12 @@
     "test:ssr": "pnpm build && node --test tests/*-ssr.test.mjs tests/middleware.test.mjs",
     "test:typecheck": "tsc --project tsconfig.typecheck.json && tsc --project tests/typecheck/registry/tsconfig.json",
     "test:browser": "pnpm build && playwright test",
-    "prepublishOnly": "pnpm build"
+    "prepublishOnly": "pnpm build",
+    "test": "vp run test:ssr && vp run test:typecheck && vp run es2022-check",
+    "lint": "vp lint",
+    "fmt": "vp fmt",
+    "fmt:check": "vp fmt --check",
+    "verify": "vp run lint && vp run fmt:check && vp run test"
   },
   "devDependencies": {
     "@hono/inertia": "^0.8.0",
@@ -65,7 +70,8 @@
     "esbuild": "^0.27.3",
     "esbuild-node-externals": "^1.20.1",
     "hono": "^4.13.13",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vite-plus": "1.9.0"
   },
   "peerDependencies": {
     "@hono/inertia": "^0.8.0",
@@ -73,7 +79,8 @@
   },
   "dependencies": {
     "@inertiajs/core": "^3.0.3",
-    "es-toolkit": "^1.45.1",
+    "es-toolkit": "^1.54.0",
     "laravel-precognition": "^2.0.0"
-  }
+  },
+  "packageManager": "pnpm@12.25.1"
 }

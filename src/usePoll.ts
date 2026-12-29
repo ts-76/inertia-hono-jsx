@@ -29,4 +29,3 @@ export default function usePoll(
     start: pollRef.current!.start,
   }
 }
-

@@ -28,11 +28,16 @@ export default function Home() {
       <Head title={`Hono JSX Test Home ${headVariant}`}>
         <meta head-key="description" name="description" content={`Hono head ${headVariant}`} />
         <meta head-key="hono-head-variant" name="hono-head-variant" content={headVariant} />
-        {showOptionalHead ? <meta head-key="hono-optional-head" name="hono-optional-head" content="present" /> : null}
+        {showOptionalHead ? (
+          <meta head-key="hono-optional-head" name="hono-optional-head" content="present" />
+        ) : null}
       </Head>
       <h1>Hono JSX Home</h1>
       <p>Example: {page.props.example}</p>
-      <button type="button" onClick={() => setHeadVariant((value) => (value === 'alpha' ? 'beta' : 'alpha'))}>
+      <button
+        type="button"
+        onClick={() => setHeadVariant((value) => (value === 'alpha' ? 'beta' : 'alpha'))}
+      >
         Toggle head
       </button>
       <button type="button" onClick={() => setShowOptionalHead((value) => !value)}>
@@ -59,13 +64,13 @@ export default function Home() {
       <button type="button" onClick={() => poll.stop()}>
         Stop poll
       </button>
-      <Deferred data="deferredExample" fallback={<p data-testid="deferred-fallback">Deferred fallback</p>}>
+      <Deferred
+        data="deferredExample"
+        fallback={<p data-testid="deferred-fallback">Deferred fallback</p>}
+      >
         <p data-testid="deferred-example">Deferred: {page.props.deferredExample}</p>
       </Deferred>
-      <button
-        type="button"
-        onClick={() => router.reload({ only: ['deferredExample'] })}
-      >
+      <button type="button" onClick={() => router.reload({ only: ['deferredExample'] })}>
         Load deferred example
       </button>
       <WhenVisible data="example" fallback={<p>Visible fallback</p>}>

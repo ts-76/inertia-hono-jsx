@@ -1,9 +1,4 @@
-import {
-  createHeadManager,
-  router,
-  type Page,
-  type PageProps,
-} from '@inertiajs/core'
+import { createHeadManager, router, type Page, type PageProps } from '@inertiajs/core'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'hono/jsx'
 import HeadContext from './HeadContext'
 import { resetLayoutProps, store } from './layoutProps'
@@ -104,7 +99,15 @@ export default function App<SharedProps extends PageProps = PageProps>({
 
   const renderChildren =
     children ||
-    (({ Component, props, key }: { Component: ResolvedComponent; props: PageProps; key: number | null }) => {
+    (({
+      Component,
+      props,
+      key,
+    }: {
+      Component: ResolvedComponent
+      props: PageProps
+      key: number | null
+    }) => {
       return renderWithLayouts({
         Component,
         page: current.page,

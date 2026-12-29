@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test'
 
 for (const runtime of ['hono', 'dom']) {
-  test(`${runtime}: boot, hooks, shared props, partial/deferred props, links and forms`, async ({ page }) => {
+  test(`${runtime}: boot, hooks, shared props, partial/deferred props, links and forms`, async ({
+    page,
+  }) => {
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
     await page.goto(`/${runtime}`)
@@ -11,7 +13,9 @@ for (const runtime of ['hono', 'dom']) {
     await page.getByRole('button', { name: 'Count 0', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Count 1', exact: true })).toBeVisible()
     const oldMessage = await page.getByRole('heading').textContent()
-    const partial = page.waitForRequest((request) => request.headers()['x-inertia-partial-data'] === 'message')
+    const partial = page.waitForRequest(
+      (request) => request.headers()['x-inertia-partial-data'] === 'message',
+    )
     await page.getByRole('button', { name: 'Reload message' }).click()
     expect((await partial).headers()['x-inertia-partial-component']).toBe('Home')
     await expect(page.getByRole('heading')).not.toHaveText(oldMessage!)
@@ -57,7 +61,9 @@ for (const runtime of ['hono', 'dom']) {
     expect(errors).toEqual([])
   })
 
-  test(`${runtime}: middleware scroll props append and prepend through InfiniteScroll`, async ({ page }) => {
+  test(`${runtime}: middleware scroll props append and prepend through InfiniteScroll`, async ({
+    page,
+  }) => {
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
     await page.goto(`/${runtime}/feed`)

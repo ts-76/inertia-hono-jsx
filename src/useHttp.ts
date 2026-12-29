@@ -26,7 +26,13 @@ import {
   UseHttpSubmitOptions,
 } from '@inertiajs/core'
 import { cloneDeep } from 'es-toolkit'
-import { NamedInputEvent, PrecognitionPath, toSimpleValidationErrors, ValidationConfig, Validator } from 'laravel-precognition'
+import {
+  NamedInputEvent,
+  PrecognitionPath,
+  toSimpleValidationErrors,
+  ValidationConfig,
+  Validator,
+} from 'laravel-precognition'
 import { useCallback, useMemo, useRef, useState } from 'hono/jsx'
 import useFormState, { SetDataAction } from './useFormState'
 import useRemember from './useRemember'
@@ -51,7 +57,10 @@ const parseHttpSubmitArguments = <TResponse, TForm>(
     return { ...args[0], options: (args[1] ?? {}) as UseHttpSubmitOptions<TResponse, TForm> }
   }
 
-  return { ...precognitionEndpoint!(), options: (args[0] ?? {}) as UseHttpSubmitOptions<TResponse, TForm> }
+  return {
+    ...precognitionEndpoint!(),
+    options: (args[0] ?? {}) as UseHttpSubmitOptions<TResponse, TForm>,
+  }
 }
 
 export interface UseHttpProps<TForm extends object, TResponse = unknown> {
@@ -114,7 +123,10 @@ export interface UseHttpValidationProps<TForm extends object> {
 }
 
 export type UseHttp<TForm extends object, TResponse = unknown> = UseHttpProps<TForm, TResponse>
-export type UseHttpPrecognitiveProps<TForm extends object, TResponse = unknown> = UseHttpProps<TForm, TResponse> &
+export type UseHttpPrecognitiveProps<TForm extends object, TResponse = unknown> = UseHttpProps<
+  TForm,
+  TResponse
+> &
   UseHttpValidationProps<TForm>
 
 export default function useHttp<TForm extends FormDataType<TForm>, TResponse = unknown>(
@@ -133,11 +145,16 @@ export default function useHttp<TForm extends FormDataType<TForm>, TResponse = u
 export default function useHttp<TForm extends FormDataType<TForm>, TResponse = unknown>(
   data: TForm | (() => TForm),
 ): UseHttp<TForm, TResponse>
-export default function useHttp<TForm extends FormDataType<TForm>, TResponse = unknown>(): UseHttp<TForm, TResponse>
+export default function useHttp<TForm extends FormDataType<TForm>, TResponse = unknown>(): UseHttp<
+  TForm,
+  TResponse
+>
 export default function useHttp<TForm extends FormDataType<TForm>, TResponse = unknown>(
   ...args: UseFormArguments<TForm>
 ): UseHttp<TForm, TResponse> | UseHttpPrecognitiveProps<TForm, TResponse> {
-  const { rememberKey, data, precognitionEndpoint } = UseFormUtils.parseUseFormArguments<TForm>(...args)
+  const { rememberKey, data, precognitionEndpoint } = UseFormUtils.parseUseFormArguments<TForm>(
+    ...args,
+  )
 
   // Resolve initial data for remember functionality hooks
   const initialDefaults = typeof data === 'function' ? cloneDeep(data()) : cloneDeep(data)
@@ -149,7 +166,12 @@ export default function useHttp<TForm extends FormDataType<TForm>, TResponse = u
 
   // For remember functionality, we need custom state hooks
   const useDataState = rememberKey
-    ? () => useRemember<TForm>(initialDefaults, `${rememberKey}:data`, excludeKeysRef as { current: string[] })
+    ? () =>
+        useRemember<TForm>(
+          initialDefaults,
+          `${rememberKey}:data`,
+          excludeKeysRef as { current: string[] },
+        )
     : undefined
 
   const useErrorsState = rememberKey
@@ -180,7 +202,11 @@ export default function useHttp<TForm extends FormDataType<TForm>, TResponse = u
   })
 
   const submit = useCallback(
-    async (method: Method, url: string, options: UseHttpSubmitOptions<TResponse, TForm>): Promise<TResponse> => {
+    async (
+      method: Method,
+      url: string,
+      options: UseHttpSubmitOptions<TResponse, TForm>,
+    ): Promise<TResponse> => {
       const onBefore = options.onBefore?.()
 
       if (onBefore === false) {
@@ -282,7 +308,10 @@ export default function useHttp<TForm extends FormDataType<TForm>, TResponse = u
           return responseData
         }
 
-        throw new HttpResponseError(`Request failed with status ${httpResponse.status}`, httpResponse)
+        throw new HttpResponseError(
+          `Request failed with status ${httpResponse.status}`,
+          httpResponse,
+        )
       } catch (error: unknown) {
         if (snapshot && isMounted.current) {
           baseForm.setData(snapshot)
@@ -293,7 +322,9 @@ export default function useHttp<TForm extends FormDataType<TForm>, TResponse = u
             const responseData = JSON.parse(error.response.data)
             const validationErrors = responseData.errors || {}
             const processedErrors = (
-              withAllErrors.enabled() ? validationErrors : toSimpleValidationErrors(validationErrors)
+              withAllErrors.enabled()
+                ? validationErrors
+                : toSimpleValidationErrors(validationErrors)
             ) as FormDataErrors<TForm>
 
             if (isMounted.current) {
@@ -309,7 +340,10 @@ export default function useHttp<TForm extends FormDataType<TForm>, TResponse = u
           throw error
         }
 
-        if (error instanceof HttpCancelledError || (error instanceof Error && error.name === 'AbortError')) {
+        if (
+          error instanceof HttpCancelledError ||
+          (error instanceof Error && error.name === 'AbortError')
+        ) {
           options.onCancel?.()
           throw new HttpCancelledError('Request was cancelled', url)
         }
@@ -346,16 +380,26 @@ export default function useHttp<TForm extends FormDataType<TForm>, TResponse = u
 
   const submitMethods = useMemo(
     () => ({
-      get: async (url: string, options: UseHttpSubmitOptions<TResponse, TForm> = {}): Promise<TResponse> =>
-        submit('get', url, options),
-      post: async (url: string, options: UseHttpSubmitOptions<TResponse, TForm> = {}): Promise<TResponse> =>
-        submit('post', url, options),
-      put: async (url: string, options: UseHttpSubmitOptions<TResponse, TForm> = {}): Promise<TResponse> =>
-        submit('put', url, options),
-      patch: async (url: string, options: UseHttpSubmitOptions<TResponse, TForm> = {}): Promise<TResponse> =>
-        submit('patch', url, options),
-      delete: async (url: string, options: UseHttpSubmitOptions<TResponse, TForm> = {}): Promise<TResponse> =>
-        submit('delete', url, options),
+      get: async (
+        url: string,
+        options: UseHttpSubmitOptions<TResponse, TForm> = {},
+      ): Promise<TResponse> => submit('get', url, options),
+      post: async (
+        url: string,
+        options: UseHttpSubmitOptions<TResponse, TForm> = {},
+      ): Promise<TResponse> => submit('post', url, options),
+      put: async (
+        url: string,
+        options: UseHttpSubmitOptions<TResponse, TForm> = {},
+      ): Promise<TResponse> => submit('put', url, options),
+      patch: async (
+        url: string,
+        options: UseHttpSubmitOptions<TResponse, TForm> = {},
+      ): Promise<TResponse> => submit('patch', url, options),
+      delete: async (
+        url: string,
+        options: UseHttpSubmitOptions<TResponse, TForm> = {},
+      ): Promise<TResponse> => submit('delete', url, options),
     }),
     [submit],
   )
@@ -382,5 +426,7 @@ export default function useHttp<TForm extends FormDataType<TForm>, TResponse = u
     },
   })
 
-  return precognitionEndpointRef.current ? (form as UseHttpPrecognitiveProps<TForm, TResponse>) : form
+  return precognitionEndpointRef.current
+    ? (form as UseHttpPrecognitiveProps<TForm, TResponse>)
+    : form
 }

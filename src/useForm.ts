@@ -20,7 +20,12 @@ import {
   VisitOptions,
 } from '@inertiajs/core'
 import { cloneDeep } from 'es-toolkit'
-import type { NamedInputEvent, PrecognitionPath, ValidationConfig, Validator } from 'laravel-precognition'
+import type {
+  NamedInputEvent,
+  PrecognitionPath,
+  ValidationConfig,
+  Validator,
+} from 'laravel-precognition'
 import { useCallback, useMemo, useRef, useState } from 'hono/jsx'
 import { useIsomorphicLayoutEffect } from './useIsomorphicLayoutEffect'
 import useFormState, {
@@ -112,12 +117,16 @@ export default function useForm<TForm extends FormDataType<TForm>>(
   rememberKey: string,
   data: TForm | (() => TForm),
 ): InertiaFormProps<TForm>
-export default function useForm<TForm extends FormDataType<TForm>>(data: TForm | (() => TForm)): InertiaFormProps<TForm>
+export default function useForm<TForm extends FormDataType<TForm>>(
+  data: TForm | (() => TForm),
+): InertiaFormProps<TForm>
 export default function useForm<TForm extends FormDataType<TForm>>(): InertiaFormProps<TForm>
 export default function useForm<TForm extends FormDataType<TForm>>(
   ...args: UseFormArguments<TForm>
 ): InertiaFormProps<TForm> | InertiaPrecognitiveFormProps<TForm> {
-  const { rememberKey, data, precognitionEndpoint } = UseFormUtils.parseUseFormArguments<TForm>(...args)
+  const { rememberKey, data, precognitionEndpoint } = UseFormUtils.parseUseFormArguments<TForm>(
+    ...args,
+  )
 
   // Resolve initial data for remember functionality hooks
   const initialDefaults = typeof data === 'function' ? cloneDeep(data()) : cloneDeep(data)
@@ -128,7 +137,12 @@ export default function useForm<TForm extends FormDataType<TForm>>(
 
   // For remember functionality, we need custom state hooks
   const useDataState = rememberKey
-    ? () => useRemember<TForm>(initialDefaults, `${rememberKey}:data`, excludeKeysRef as { current: string[] })
+    ? () =>
+        useRemember<TForm>(
+          initialDefaults,
+          `${rememberKey}:data`,
+          excludeKeysRef as { current: string[] },
+        )
     : undefined
 
   const useErrorsState = rememberKey
@@ -172,7 +186,10 @@ export default function useForm<TForm extends FormDataType<TForm>>(
       }
 
       if (typeof fieldOrFields === 'string') {
-        return originalSetDefaults(fieldOrFields, maybeValue as FormDataValues<TForm, typeof fieldOrFields>)
+        return originalSetDefaults(
+          fieldOrFields,
+          maybeValue as FormDataValues<TForm, typeof fieldOrFields>,
+        )
       }
 
       return originalSetDefaults(fieldOrFields)
@@ -194,7 +211,10 @@ export default function useForm<TForm extends FormDataType<TForm>>(
 
   const submit = useCallback(
     (...args: UseFormSubmitArguments) => {
-      const { method, url, options } = UseFormUtils.parseSubmitArguments(args, precognitionEndpointRef.current)
+      const { method, url, options } = UseFormUtils.parseSubmitArguments(
+        args,
+        precognitionEndpointRef.current,
+      )
 
       defaultsCalledInOnSuccessRef.current = false
 

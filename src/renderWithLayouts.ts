@@ -26,10 +26,14 @@ type RenderWithLayoutsOptions = {
 const isComponent = (value: unknown): value is ResolvedComponent => typeof value === 'function'
 
 const isRenderFunction = (value: unknown): boolean =>
-  typeof value === 'function' && (value as Function).length === 1 && typeof (value as Function).prototype === 'undefined'
+  typeof value === 'function' &&
+  (value as Function).length === 1 &&
+  typeof (value as Function).prototype === 'undefined'
 
 const isLayoutResolver = (value: unknown): boolean =>
-  typeof value === 'function' && (value as Function).length <= 1 && typeof (value as Function).prototype === 'undefined'
+  typeof value === 'function' &&
+  (value as Function).length <= 1 &&
+  typeof (value as Function).prototype === 'undefined'
 
 export default function renderWithLayouts({
   Component,
@@ -39,10 +43,13 @@ export default function renderWithLayouts({
   defaultLayout,
   dynamicLayoutProps = {},
 }: RenderWithLayoutsOptions): Child {
-  const child = createElement(Component as unknown as (props: Record<string, unknown>) => JSXNode, {
-    key,
-    ...props,
-  } as Record<string, unknown>) as never
+  const child = createElement(
+    Component as unknown as (props: Record<string, unknown>) => JSXNode,
+    {
+      key,
+      ...props,
+    } as Record<string, unknown>,
+  ) as never
 
   let effectiveLayout: unknown
   let callbackProps: Record<string, unknown> | null = null

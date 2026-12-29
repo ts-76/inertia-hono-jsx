@@ -246,16 +246,16 @@ React-style strict hydration.
 
 The automated tests run against the package's built JavaScript:
 
-- `pnpm test:ssr`: SSR page context, Head, Form, layouts, concurrent requests, safe page JSON,
+- `vp run test:ssr`: SSR page context, Head, Form, layouts, concurrent requests, safe page JSON,
   and real middleware HTML/JSON, partial/deferred responses, merge/scroll metadata, redirects and
   asset version conflicts.
-- `pnpm test:typecheck`: SSR/CSR overloads and middleware page props, including shared/lazy props,
+- `vp run test:typecheck`: SSR/CSR overloads and middleware page props, including shared/lazy props,
   overrides, and both manual and generated registry shapes.
-- `pnpm test:browser`: Chromium with pages compiled under both JSX runtimes, covering boot,
+- `vp run test:browser`: Chromium with pages compiled under both JSX runtimes, covering boot,
   interactive hooks, shared props, partial/deferred reloads, Head, links, Form/useForm, SSR boot,
   and InfiniteScroll append/prepend.
 
-Install the browser once with `pnpm exec playwright install chromium`. PR CI runs the suite with
+Install the browser once with `vp exec playwright install chromium`. PR CI runs the suite with
 Hono `4.12.20` and `4.13.13`. The older `test-app/` pages remain illustrative fixtures; remembered
 state, cancellation, polling, prefetch and viewport-triggered reloads are outside this automated suite.
 

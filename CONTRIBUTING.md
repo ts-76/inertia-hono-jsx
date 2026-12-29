@@ -9,13 +9,13 @@ This package is experimental and community-scoped. Keep changes small, focused, 
 Install dependencies:
 
 ```sh
-pnpm install
+vp install
 ```
 
 Build the package:
 
 ```sh
-pnpm build
+vp run build
 ```
 
 The sample app is included for local integration checks. If you change sample behavior, run the
@@ -26,9 +26,9 @@ sample project as part of your verification.
 Before opening a pull request:
 
 - Keep the scope focused on one bug fix, feature, or documentation change.
-- Run `pnpm build`.
-- Run `pnpm test:ssr`, `pnpm test:typecheck`, and `pnpm test:browser` for adapter changes.
-  Install Chromium first with `pnpm exec playwright install chromium`.
+- Run `vp run build`.
+- Run `vp run test:ssr`, `vp run test:typecheck`, and `vp run test:browser` for adapter changes.
+  Install Chromium first with `vp exec playwright install chromium`.
 - Update documentation when behavior, public APIs, or setup steps change.
 - Include a clear summary of the behavior change and the validation you ran.
 

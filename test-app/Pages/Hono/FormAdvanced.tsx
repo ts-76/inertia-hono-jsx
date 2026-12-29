@@ -26,7 +26,12 @@ export default function FormAdvanced() {
           </div>
         )}
       </Form>
-      <Form action="/hono/form/advanced-error" method="post" errorBag="advanced" resetOnError={['name']}>
+      <Form
+        action="/hono/form/advanced-error"
+        method="post"
+        errorBag="advanced"
+        resetOnError={['name']}
+      >
         {({ errors, isDirty }) => (
           <div>
             <input data-testid="advanced-error-name" name="name" />

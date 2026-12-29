@@ -7,8 +7,10 @@ export default function usePrefetch(options: VisitOptions = {}): {
   isPrefetched: boolean
   flush: () => void
 } {
-  const cached = typeof window === 'undefined' ? null : router.getCached(window.location.pathname, options)
-  const inFlight = typeof window === 'undefined' ? null : router.getPrefetching(window.location.pathname, options)
+  const cached =
+    typeof window === 'undefined' ? null : router.getCached(window.location.pathname, options)
+  const inFlight =
+    typeof window === 'undefined' ? null : router.getPrefetching(window.location.pathname, options)
 
   const [lastUpdatedAt, setLastUpdatedAt] = useState<number | null>(cached?.staleTimestamp || null)
   const [isPrefetching, setIsPrefetching] = useState(inFlight !== null)
@@ -47,4 +49,3 @@ export default function usePrefetch(options: VisitOptions = {}): {
     },
   }
 }
-
